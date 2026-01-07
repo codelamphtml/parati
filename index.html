@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jardín Rojo Para Ti</title>
+    <style>
+/* --- CONFIGURACIÓN BÁSICA --- */
+*, *::after, *::before {
+  padding: 0; margin: 0; box-sizing: border-box;
+}
+
+:root {
+  --dark-color: #050f14; /* Fondo noche ligeramente azulado */
+  --fl-speed: 0.8s;
+  --speed-leaf: 2s;
+  /* COLORES DE LA FLOR ROJA */
+  --flower-base: #8a0303;     /* Rojo oscuro base */
+  --flower-mid: #d90429;      /* Rojo vibrante medio */
+  --flower-tip: #ff4d4d;      /* Punta brillante */
+}
+
+body {
+  display: flex; align-items: flex-end; justify-content: center;
+  min-height: 100vh; background-color: var(--dark-color);
+  overflow: hidden; perspective: 1000px; font-family: 'Segoe UI', sans-serif;
+}
+
+/* --- FONDO Y CIELO --- */
+.night {
+  position: fixed; left: 50%; top: 0; transform: translateX(-50%);
+  width: 100%; height: 100%; filter: blur(0.1vmin);
+  background-image: radial-gradient(ellipse at top, transparent 0%, var(--dark-color)),
+    radial-gradient(ellipse at bottom, var(--dark-color), rgba(145, 233, 255, 0.2)),
+    repeating-linear-gradient(220deg, rgb(0,0,0) 0px, rgb(0,0,0) 19px, transparent 19px, transparent 22px),
+    repeating-linear-gradient(189deg, rgb(0,0,0) 0px, rgb(0,0,0) 19px, transparent 19px, transparent 22px),
+    repeating-linear-gradient(148deg, rgb(0,0,0) 0px, rgb(0,0,0) 19px, transparent 19px, transparent 22px);
+}
+
+/* --- ESTRELLAS FUGACES --- */
+.shooting-stars {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 1;
+}
+
+.shooting-star {
+  position: absolute; width: 4px; height: 4px; background: #fff;
+  border-radius: 50%; box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.8);
+  opacity: 0; animation: shootingStar 3s linear infinite;
+}
+
+.shooting-star::before {
+  content: ''; position: absolute; top: 50%; right: 0;
+  transform: translateY(-50%); width: 0; height: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 1) 100%);
+  animation: shootingStarTail 3s linear infinite;
+}
+
+/* Posiciones de estrellas */
+.shooting-star:nth-child(1) { top: 5%; left: -10%; animation-delay: 0s; animation-duration: 2.5s; }
+.shooting-star:nth-child(2) { top: 15%; left: -10%; animation-delay: 2s; animation-duration: 3s; }
+.shooting-star:nth-child(3) { top: 25%; left: -10%; animation-delay: 4s; animation-duration: 2.8s; }
+.shooting-star:nth-child(4) { top: 0%; left: -10%; animation-delay: 6s; animation-duration: 3.2s; }
+.shooting-star:nth-child(5) { top: 35%; left: -10%; animation-delay: 8s; animation-duration: 2.7s; }
+
+@keyframes shootingStar {
+  0% { opacity: 0; transform: translateX(0) translateY(0) rotate(45deg); }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(120vw) translateY(50vh) rotate(10deg); }
+}
+
+@keyframes shootingStarTail {
+  0% { width: 0; } 30% { width: 100px; } 100% { width: 0; }
+}
+
+/* --- FLORES --- */
+.flowers {
+  position: relative; transform: scale(0.9); z-index: 2;
+}
+
+.flower {
+  position: absolute; bottom: 10vmin; transform-origin: bottom center; z-index: 50;
+}
+
+/* Posicionamiento y animación de cada flor */
+.flower--1 { animation: moving-flower-1 4s linear infinite; }
+.flower--2 { left: 50%; transform: rotate(20deg); animation: moving-flower-2 4s linear infinite; }
+.flower--3 { left: 50%; transform: rotate(-15deg); animation: moving-flower-3 4s linear infinite; }
+.flower--4 { left: -25%; z-index: -6; transform: rotate(10deg); animation: moving-flower-4 3.5s linear infinite; }
+.flower--5 { left: 75%; z-index: -7; transform: rotate(-25deg); animation: moving-flower-5 4.5s linear infinite; }
+
+/* Tallos */
+.flower__line {
+  height: 55vmin; width: 2vmin;
+  background-image: linear-gradient(to left, rgb(0,0,0,0.3), transparent, rgba(255,255,255,0.2)),
+                    linear-gradient(to top, transparent 10%, #1a4d1a, #2d5016, #4a7c23);
+  box-shadow: inset 0 0 2px rgba(0,0,0,0.7);
+  animation: grow-flower-tree 4s backwards;
+}
+
+/* Ajustes de altura por flor */
+.flower--1 .flower__line { height: 70vmin; animation-delay: 0.3s; }
+.flower--2 .flower__line { height: 60vmin; animation-delay: 0.6s; }
+.flower--3 .flower__line { animation-delay: 0.9s; }
+.flower--4 .flower__line { height: 90vmin; animation-delay: 1.2s; }
+.flower--5 .flower__line { height: 85vmin; animation-delay: 1.9s; }
+
+/* --- PÉTALOS ROJOS (AQUÍ ESTÁ EL CAMBIO IMPORTANTE) --- */
+.flower__leafs {
+  position: relative; animation: blooming-flower 2s backwards;
+}
+
+/* Glow detrás de la flor */
+.flower__leafs::after {
+  content: ""; position: absolute; left: 0; top: 0; transform: translate(-50%, -100%);
+  width: 8vmin; height: 8vmin;
+  background-color: rgba(255, 50, 50, 0.4); /* Glow rojo */
+  filter: blur(10vmin);
+}
+
+.flower__leaf {
+  position: absolute; bottom: 0; left: 50%; width: 8vmin; height: 11vmin;
+  border-radius: 51% 49% 47% 53% / 44% 45% 55% 56%; /* Forma más orgánica */
+  background-color: var(--flower-mid);
+  /* GRADIENTE ROJO PERSONALIZADO */
+  background-image: linear-gradient(to top, var(--flower-base), var(--flower-mid), var(--flower-tip));
+  transform-origin: bottom center; opacity: 0.95;
+  box-shadow: inset 0 0 2vmin rgba(255,255,255,0.1), 0 0 4vmin rgba(100,0,0,0.4);
+  z-index: 2;
+}
+
+/* Rotación de pétalos */
+.flower__leaf--1 { transform: translate(-50%, -10%) rotate(-45deg); }
+.flower__leaf--2 { transform: translate(-50%, -10%) rotate(-15deg); }
+.flower__leaf--3 { transform: translate(-50%, -10%) rotate(15deg); }
+.flower__leaf--4 { transform: translate(-50%, -10%) rotate(45deg); }
+/* ... se generan en HTML ... */
+
+/* CENTRO DE LA FLOR (Oscuro para contrastar con rojo) */
+.flower__white-circle {
+  position: absolute; left: -3.5vmin; top: -3vmin; width: 7vmin; height: 7vmin;
+  border-radius: 50%;
+  background-color: #2c0404; /* Centro casi negro/rojo oscuro */
+  background-image: radial-gradient(circle at 30% 30%, #4a0d0d, #2c0404, #000);
+  z-index: 4;
+}
+
+/* Detalles del centro */
+.flower__white-circle::after {
+  content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 60%; height: 60%; border-radius: 50%;
+  background-image: radial-gradient(circle at center, #ffbf00 10%, transparent 20%), 
+                    radial-gradient(circle at center, #5e0202, #290000);
+  filter: blur(1px);
+}
+
+/* HOJAS DEL TALLO */
+.flower__line__leaf {
+  --w: 7vmin; --h: calc(var(--w) + 2vmin);
+  position: absolute; top: 20%; left: 90%; width: var(--w); height: var(--h);
+  border-top-right-radius: var(--h); border-bottom-left-radius: var(--h);
+  background-image: linear-gradient(to top, rgba(20, 40, 10, 0.8), #4a7c23, #6b8e23);
+  box-shadow: inset 0 0 1vmin rgba(0,0,0,0.3);
+}
+
+.flower__line__leaf--1 { transform: rotate(70deg) rotateY(30deg); }
+.flower__line__leaf--2 { top: 45%; transform: rotate(70deg) rotateY(30deg); }
+.flower__line__leaf--3, .flower__line__leaf--4 {
+  border-top-right-radius: 0; border-bottom-left-radius: 0;
+  border-top-left-radius: var(--h); border-bottom-right-radius: var(--h);
+  left: -460%; top: 12%; transform: rotate(-70deg) rotateY(30deg);
+}
+.flower__line__leaf--4 { top: 40%; }
+
+/* PASTO / HIERBA */
+.flower__grass {
+  --c: #4a7c23; --line-w: 2vmin;
+  position: absolute; bottom: 12vmin; left: -7vmin; display: flex;
+  flex-direction: column; align-items: flex-end; z-index: 20;
+  transform-origin: bottom center; transform: rotate(-48deg) rotateY(40deg);
+}
+
+.flower__grass--top {
+  width: 7vmin; height: 10vmin; border-top-right-radius: 100%;
+  border-right: var(--line-w) solid var(--c);
+  transform-origin: bottom center; transform: rotate(-2deg);
+}
+
+.flower__grass--bottom {
+  margin-top: -2px; width: var(--line-w); height: 25vmin;
+  background-image: linear-gradient(to top, transparent, var(--c));
+}
+
+.flower__grass__leaf {
+  --size: 10vmin; position: absolute; width: calc(var(--size) * 2.1); height: var(--size);
+  border-top-left-radius: var(--size); border-top-right-radius: var(--size);
+  background-image: linear-gradient(to top, transparent, transparent 30%, var(--c));
+  z-index: 100;
+}
+
+/* Animaciones del pasto */
+.flower__grass__leaf--1 { top: -6%; left: 30%; --size: 6vmin; transform: rotate(-20deg); animation: growing-grass-ans--1 2s 2.6s backwards; }
+/* ...resto de hierba configurada en las clases genéricas... */
+
+/* TEXTO SUPERIOR */
+.top-text {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+  text-align: center; width: 100%; font-size: 2.2rem;
+  font-family: 'Montserrat', sans-serif; font-weight: 300; letter-spacing: 2px;
+  color: #fff; text-shadow: 0 0 10px rgba(255, 77, 77, 0.8); z-index: 1000;
+  animation: fadeIn 3s ease-in;
+}
+
+/* ANIMACIONES GENERALES */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes grow-flower-tree { 0% { height: 0; border-radius: 1vmin; } }
+@keyframes blooming-flower { 0% { transform: scale(0); } }
+@keyframes moving-flower-1 { 0%, 100% { transform: rotate(2deg); } 50% { transform: rotate(-2deg); } }
+@keyframes moving-flower-2 { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(14deg); } }
+@keyframes moving-flower-3 { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(-20deg) rotateY(-10deg); } }
+@keyframes moving-flower-4 { 0%, 100% { transform: rotate(9deg); } 50% { transform: rotate(12deg) rotateY(9deg); } }
+@keyframes moving-flower-5 { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(-11deg) rotateY(5deg); } }
+
+/* Animaciones de hojas floreciendo */
+@keyframes blooming-leaf-right { 0% { transform-origin: left; transform: rotate(70deg) rotateY(30deg) scale(0); } }
+@keyframes blooming-leaf-left { 0% { transform-origin: right; transform: rotate(-70deg) rotateY(30deg) scale(0); } }
+@keyframes growing-grass-ans--1 { 0% { transform-origin: bottom left; transform: rotate(-20deg) scale(0); } }
+
+.not-loaded * { animation-play-state: paused !important; }
+    </style>
+</head>
+<body class="not-loaded">
+
+  <div class="night"></div>
+  
+  <div class="shooting-stars">
+    <div class="shooting-star"></div>
+    <div class="shooting-star"></div>
+    <div class="shooting-star"></div>
+  </div>
+
+  <div class="top-text">
+      Estas flores rojas son para ti ❤️🌹
+  </div>
+  
+  <div class="flowers">
+    <div class="flower flower--1">
+      <div class="flower__leafs flower__leafs--1">
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(0deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(30deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(60deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(90deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(120deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(150deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(180deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(210deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(240deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(270deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(300deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(330deg);"></div>
+        <div class="flower__white-circle"></div>
+      </div>
+      <div class="flower__line">
+        <div class="flower__line__leaf flower__line__leaf--1"></div>
+        <div class="flower__line__leaf flower__line__leaf--2"></div>
+        <div class="flower__line__leaf flower__line__leaf--3"></div>
+        <div class="flower__line__leaf flower__line__leaf--4"></div>
+      </div>
+    </div>
+
+    <div class="flower flower--2">
+      <div class="flower__leafs flower__leafs--2">
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(0deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(30deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(60deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(90deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(120deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(150deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(180deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(210deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(240deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(270deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(300deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(330deg);"></div>
+        <div class="flower__white-circle"></div>
+      </div>
+      <div class="flower__line">
+        <div class="flower__line__leaf flower__line__leaf--1"></div>
+        <div class="flower__line__leaf flower__line__leaf--2"></div>
+        <div class="flower__line__leaf flower__line__leaf--3"></div>
+        <div class="flower__line__leaf flower__line__leaf--4"></div>
+      </div>
+    </div>
+
+    <div class="flower flower--3">
+      <div class="flower__leafs flower__leafs--3">
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(0deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(30deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(60deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(90deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(120deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(150deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(180deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(210deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(240deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(270deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(300deg);"></div>
+        <div class="flower__leaf" style="transform: translate(-50%, -10%) rotate(330deg);"></div>
+        <div class="flower__white-circle"></div>
+      </div>
+      <div class="flower__line">
+        <div class="flower__line__leaf flower__line__leaf--1"></div>
+        <div class="flower__line__leaf flower__line__leaf--2"></div>
+        <div class="flower__line__leaf flower__line__leaf--3"></div>
+        <div class="flower__line__leaf flower__line__leaf--4"></div>
+      </div>
+    </div>
+    
+    <div class="growing-grass">
+      <div class="flower__grass flower__grass--1">
+        <div class="flower__grass--top"></div>
+        <div class="flower__grass--bottom"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--1"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--2"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--3"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--4"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--5"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--6"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--7"></div>
+        <div class="flower__grass__leaf flower__grass__leaf--8"></div>
+        <div class="flower__grass__overlay"></div>
+      </div>
+    </div>
+    
+  </div>
+
+  <script>
+    onload = () => {
+      const c = setTimeout(() => {
+        document.body.classList.remove("not-loaded");
+        
+        // Función de estrellas fugaces
+        function createShootingStar() {
+          const star = document.createElement('div');
+          star.className = 'shooting-star';
+          star.style.top = Math.random() * 60 + '%';
+          star.style.animationDelay = '0s';
+          star.style.animationDuration = (Math.random() * 1.5 + 2) + 's';
+          document.querySelector('.shooting-stars').appendChild(star);
+          setTimeout(() => { star.remove(); }, 4000);
+        }
+        
+        setInterval(() => {
+          if (Math.random() > 0.3) createShootingStar();
+        }, Math.random() * 5000 + 3000);
+        clearTimeout(c);
+      }, 1000);
+    };
+  </script>
+</body>
+</html>
